@@ -89,6 +89,7 @@ svg.head{width:100%;max-width:300px;height:auto;display:block;touch-action:manip
 .actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px}
 .btn{min-height:46px;padding:0 18px;border-radius:14px;font:inherit;font-weight:600;border:0;cursor:pointer}
 .primary{background:var(--accent);color:#fff}
+a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
 .primary:disabled{background:#cbc5bb;cursor:not-allowed}
 .ghost{background:transparent;color:var(--accent);border:1.5px solid var(--line)}
 .ghost:disabled{visibility:hidden}
@@ -128,12 +129,13 @@ svg.head{width:100%;max-width:300px;height:auto;display:block;touch-action:manip
 /* ---------- Réglages ---------- */
 var PRAT = "Christian";
 var TEST = /[#&]test\b/.test(location.hash);
-function lirePrenom(){
-  var m = location.hash.match(/[#&]p=([^&]*)/), v = "";
-  if (m) { try { v = decodeURIComponent(m[1]).trim(); } catch(e) {} }
-  return v;
+function param(k){
+  var m = location.hash.match(new RegExp("[#&]" + k + "=([^&]*)"));
+  if (!m) return "";
+  try { return decodeURIComponent(m[1]).trim(); } catch(e) { return ""; }
 }
-var PRENOM = lirePrenom();
+var PRENOM = param("p");
+var TEL = param("t").replace(/[^\d+]/g, "");
 var STORE = "alicia-interro-cephalee-v1-" + (PRENOM || "anonyme");
 var REDUCED = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 var DELAI = REDUCED ? 0 : 520;
@@ -598,9 +600,15 @@ function envoyer(){
     navigator.share({title:"Mes réponses pour " + PRAT, text:t}).catch(function(e){ if (!e || e.name !== "AbortError") copier(t); });
   } else copier(t);
 }
-function parSMS(){
+function smsHref(){
   var sep = /iP(hone|ad|od)/.test(navigator.userAgent) ? "&" : "?";
-  location.href = "sms:" + sep + "body=" + encodeURIComponent(texteEnvoi());
+  return "sms:" + TEL + sep + "body=" + encodeURIComponent(texteEnvoi());
+}
+function lienSMS(cls, label){
+  var a = el("a", "btn " + cls, label);
+  a.href = smsHref();
+  a.addEventListener("click", function(){ a.href = smsHref(); });
+  return a;
 }
 function effacer(){
   if (!confirm("Effacer toutes tes réponses de cet appareil ?")) return;
@@ -622,7 +630,9 @@ function recap(frappe){
       c.append(row);
     });
     var s = el("div", "send");
-    s.append(btn("primary", "Envoyer à " + PRAT, envoyer), btn("ghost", "Envoyer par SMS", parSMS), btn("ghost", "Copier le texte", function(){ copier(texteEnvoi()); }));
+    if (TEL) s.append(lienSMS("primary", "Envoyer par SMS à " + PRAT), btn("ghost", "WhatsApp, mail ou autre", envoyer));
+    else s.append(btn("primary", "Envoyer à " + PRAT, envoyer), lienSMS("ghost", "Envoyer par SMS"));
+    s.append(btn("ghost", "Copier le texte", function(){ copier(texteEnvoi()); }));
     var e = el("button", "linkbtn", "Effacer mes réponses de cet appareil"); e.type = "button"; e.addEventListener("click", effacer);
     s.append(e);
     c.append(s); chat.append(c);
