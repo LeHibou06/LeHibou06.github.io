@@ -136,7 +136,23 @@ function param(k){
 }
 var PRENOM = param("p");
 var TEL = param("t").replace(/[^\d+]/g, "");
-var STORE = "alicia-interro-cephalee-v1-" + (PRENOM || "anonyme");
+/* Chaque lien porte son identifiant : deux personnes sur le même appareil ne partagent jamais leurs réponses. */
+var PREFIX = "alicia-interro-cephalee-", TTL = 48 * 3600 * 1000;
+var LID = param("id").replace(/[^\w-]/g, "");
+if (!LID) {
+  LID = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+  try { history.replaceState(null, "", location.pathname + location.search + (location.hash ? location.hash + "&" : "#") + "id=" + LID); } catch(e) {}
+}
+var STORE = PREFIX + "v2-" + LID;
+/* Ménage : anciennes versions, et toute réponse de plus de deux jours. */
+try {
+  Object.keys(localStorage).forEach(function(k){
+    if (k.indexOf(PREFIX) !== 0) return;
+    if (k.indexOf(PREFIX + "v2-") !== 0) { localStorage.removeItem(k); return; }
+    var o = null; try { o = JSON.parse(localStorage.getItem(k)); } catch(e) {}
+    if (!o || !o.t || Date.now() - o.t > TTL) localStorage.removeItem(k);
+  });
+} catch(e) {}
 var REDUCED = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 var DELAI = REDUCED ? 0 : 520;
 
@@ -313,7 +329,7 @@ function neuf(){ return {started:false, cur:0, ans:{}, jump:null}; }
 var S;
 try { S = JSON.parse(localStorage.getItem(STORE)) || neuf(); } catch(e) { S = neuf(); }
 if (/[#&]reset\b/.test(location.hash)) { S = neuf(); }
-function save(){ try { localStorage.setItem(STORE, JSON.stringify(S)); } catch(e) {} }
+function save(){ S.t = Date.now(); try { localStorage.setItem(STORE, JSON.stringify(S)); } catch(e) {} }
 
 /* ---------- Outils ---------- */
 var chat = document.getElementById("chat");
@@ -374,7 +390,7 @@ function introTextes(){
     "Je suis Alicia, l’intelligence artificielle qui travaille avec " + PRAT + ". Il m’a demandé de te poser quelques questions avant ta séance : comme ça, vous pourrez aller droit à l’essentiel ensemble.",
     "Je ne vais pas te dire ce que tu as. C’est " + PRAT + " qui t’examinera et qui en parlera avec toi ; moi, je recueille seulement tes réponses.",
     "Il y a " + N + " questions. La plupart se répondent d’un geste : tu touches, tu coches, tu fais glisser. Compte cinq minutes environ. Tu peux revenir en arrière à tout moment, et toucher une de tes réponses pour la modifier.",
-    "Tes réponses ne partent nulle part sans toi : à la fin, tu les relis, puis c’est toi qui les envoies à " + PRAT + ".",
+    "Tes réponses ne partent nulle part sans toi : à la fin, tu les relis, puis c’est toi qui les envoies à " + PRAT + ". Elles restent seulement sur ton téléphone, et s’en effacent une fois envoyées, ou toutes seules au bout de deux jours.",
     "Une dernière chose : si en ce moment tu as une douleur brutale et inhabituelle, une faiblesse, du mal à parler ou un trouble de la vue, n’attends pas la séance et appelle le 15."
   ];
 }
@@ -593,11 +609,14 @@ function copier(t){
   }
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function(){ toast("Texte copié"); }, secours);
   else secours();
+  setTimeout(apresEnvoi, 600);
 }
 function envoyer(){
   var t = texteEnvoi();
   if (navigator.share) {
-    navigator.share({title:"Mes réponses pour " + PRAT, text:t}).catch(function(e){ if (!e || e.name !== "AbortError") copier(t); });
+    navigator.share({title:"Mes réponses pour " + PRAT, text:t})
+      .then(function(){ effacer(true, "C’est envoyé, et j’ai effacé tes réponses de ce téléphone. Merci !"); })
+      .catch(function(e){ if (!e || e.name !== "AbortError") copier(t); });
   } else copier(t);
 }
 function smsHref(){
@@ -607,15 +626,25 @@ function smsHref(){
 function lienSMS(cls, label){
   var a = el("a", "btn " + cls, label);
   a.href = smsHref();
-  a.addEventListener("click", function(){ a.href = smsHref(); });
+  a.addEventListener("click", function(){ a.href = smsHref(); setTimeout(apresEnvoi, 900); });
   return a;
 }
-function effacer(){
-  if (!confirm("Effacer toutes tes réponses de cet appareil ?")) return;
+function effacer(sansConfirmer, message){
+  if (sansConfirmer !== true && !confirm("Effacer toutes tes réponses de cet appareil ?")) return;
   try { localStorage.removeItem(STORE); } catch(e) {}
   S = neuf(); chat.innerHTML = ""; entete();
   document.getElementById("count").textContent = "";
-  chat.append(bulle("alicia", "C’est effacé. Tu peux fermer cette page."));
+  document.getElementById("bar").style.width = "0";
+  chat.append(bulle("alicia", message || "C’est effacé. Tu peux fermer cette page."));
+}
+function apresEnvoi(){
+  if (!S.started || chat.querySelector(".after")) return;
+  var c = el("div", "card after new");
+  c.append(el("p", "part-label", "Ton message est parti ?"),
+           el("p", "hint", "Une fois qu’il est envoyé, efface tes réponses de ce téléphone. Sinon, elles s’effaceront toutes seules dans deux jours."));
+  var b = btn("primary", "Oui, effacer mes réponses", function(){ effacer(true, "C’est effacé de ce téléphone. Merci !"); });
+  b.style.width = "100%"; c.append(b); chat.append(c);
+  setTimeout(function(){ defile(c, true); }, 200);
 }
 function recap(frappe){
   function montrer(){
@@ -633,7 +662,7 @@ function recap(frappe){
     if (TEL) s.append(lienSMS("primary", "Envoyer par SMS à " + PRAT), btn("ghost", "WhatsApp, mail ou autre", envoyer));
     else s.append(btn("primary", "Envoyer à " + PRAT, envoyer), lienSMS("ghost", "Envoyer par SMS"));
     s.append(btn("ghost", "Copier le texte", function(){ copier(texteEnvoi()); }));
-    var e = el("button", "linkbtn", "Effacer mes réponses de cet appareil"); e.type = "button"; e.addEventListener("click", effacer);
+    var e = el("button", "linkbtn", "Effacer mes réponses de cet appareil"); e.type = "button"; e.addEventListener("click", function(){ effacer(false); });
     s.append(e);
     c.append(s); chat.append(c);
     defile(b, frappe);
