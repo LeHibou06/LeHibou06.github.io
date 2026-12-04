@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f4f1eb">
+<title>Avant ta séance — quelques précisions</title>
+<style>
+:root{
+  --bg:#f4f1eb; --surface:#ffffff; --soft:#fbfaf7; --ink:#1d2421; --muted:#69716d; --line:#e2ddd3;
+  --accent:#2c6e60; --accent-2:#245c50; --accent-soft:#e4efeb; --pain:#c9453b;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+.app{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+header{position:sticky;top:0;z-index:10;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 16px 0;border-bottom:1px solid var(--line)}
+.hrow{display:flex;align-items:center;gap:12px;padding-bottom:10px}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font:600 20px/1 Georgia,"Times New Roman",serif;flex:none}
+.who{flex:1;min-width:0}
+.who b{display:block;font-size:16px}
+.who span{display:block;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#count{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+#restart{border:0;background:none;color:var(--muted);font-size:20px;line-height:1;cursor:pointer;padding:6px 0 6px 6px}
+.bar{height:3px;background:var(--line);margin:0 -16px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .35s ease}
+main{flex:1;display:flex;flex-direction:column;padding:14px 14px calc(env(safe-area-inset-bottom) + 40vh)}
+.msg{max-width:88%;padding:10px 14px;border-radius:18px;margin:4px 0;white-space:pre-line}
+.alicia{align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:6px}
+.alicia.q{font-size:17px;font-weight:500;margin-top:14px}
+.qnum{display:block;font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--accent);margin-bottom:2px}
+.me{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:6px;cursor:pointer;border:0;font:inherit;text-align:left}
+.me:hover{background:var(--accent-2)}
+.me small{display:block;font-size:11px;opacity:.7;margin-top:2px}
+.typing{display:flex;gap:4px;padding:14px 16px}
+.typing i{width:7px;height:7px;border-radius:50%;background:#9aa29e;animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.new{animation:rise .28s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{align-self:stretch;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:14px;margin:8px 0 4px}
+.part+.part{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+.part-label{font-weight:600;font-size:15.5px;margin:0 0 10px}
+.hint{font-size:13px;color:var(--muted);margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips.col{flex-direction:column}
+.chip{min-height:46px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;font-size:15.5px;line-height:1.3;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;transition:background .15s,border-color .15s}
+.chips.col .chip{width:100%}
+.chip:focus-visible,.btn:focus-visible,.me:focus-visible{outline:3px solid #9cc7bc;outline-offset:2px}
+.chip .mk{width:20px;height:20px;flex:none;border:1.6px solid #b8b1a5;border-radius:50%;display:grid;place-items:center;background:#fff}
+.chip.multi .mk{border-radius:6px}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip[aria-pressed="true"] .mk{border-color:#fff}
+.chip[aria-pressed="true"] .mk::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.chip.multi[aria-pressed="true"] .mk::after{content:"✓";width:auto;height:auto;background:none;color:var(--accent);font-weight:700;font-size:14px;line-height:1}
+.chip.excl{border-style:dashed}
+.slider{padding:2px 0}
+.sl-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:4px}
+.sl-label{font-weight:600;font-size:15.5px}
+.sl-val{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent);white-space:nowrap}
+.untouched .sl-val{font-size:13px;font-weight:500;color:var(--muted)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0;cursor:pointer;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:6px;background:var(--track,var(--accent-soft))}
+input[type=range]::-moz-range-track{height:10px;border-radius:6px;background:var(--track,var(--accent-soft))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;border-radius:50%;background:#fff;border:2px solid var(--ink);margin-top:-11px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:2px solid var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.untouched input[type=range]::-webkit-slider-thumb{border-color:#b8b1a5}
+.untouched input[type=range]::-moz-range-thumb{border-color:#b8b1a5}
+.pain input[type=range]{--track:linear-gradient(90deg,#5c9f6a,#e0b443 50%,#c9453b)}
+.untouched.pain input[type=range]{--track:linear-gradient(90deg,#d7e3da,#efe3c2 50%,#ecd0cc)}
+.ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:0 11px;font-variant-numeric:tabular-nums}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:2px}
+textarea{width:100%;min-height:52px;border-radius:12px;border:1.5px solid var(--line);padding:10px 12px;font:inherit;font-size:16px;background:var(--soft);color:var(--ink);resize:vertical}
+textarea:focus{outline:none;border-color:var(--accent)}
+.seg{display:flex;background:var(--soft);border:1.5px solid var(--line);border-radius:12px;padding:3px;margin-bottom:8px}
+.seg button{flex:1;min-height:40px;border:0;border-radius:9px;background:none;font:inherit;font-size:15px;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.mapbox{display:flex;flex-direction:column;align-items:center}
+svg.head{width:100%;max-width:300px;height:auto;display:block;touch-action:manipulation}
+.head .body{fill:#efe8dd;stroke:#b9b0a2;stroke-width:1.4}
+.head .line{fill:none;stroke:#b9b0a2;stroke-width:1.3;stroke-linecap:round}
+.head .hair{fill:#d9ccb8;stroke:none}
+.head .z{fill:rgba(44,110,96,.07);stroke:rgba(44,110,96,.5);stroke-width:1.2;stroke-dasharray:3 3;cursor:pointer;transition:fill .15s}
+.head .z.on{fill:rgba(201,69,59,.6);stroke:#a3352d;stroke-dasharray:none}
+.sides{display:flex;justify-content:space-between;width:100%;max-width:300px;font-size:12.5px;color:var(--muted);margin-top:2px}
+.picked{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;width:100%}
+.tag{border:0;background:#f6e2df;color:#7d2a24;border-radius:10px;padding:6px 10px;font:inherit;font-size:13.5px;cursor:pointer}
+.actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px}
+.btn{min-height:46px;padding:0 18px;border-radius:14px;font:inherit;font-weight:600;border:0;cursor:pointer}
+.primary{background:var(--accent);color:#fff}
+a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.primary:disabled{background:#cbc5bb;cursor:not-allowed}
+.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--line)}
+.ghost:disabled{visibility:hidden}
+.linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;padding:10px 0}
+.auto-hint{font-size:13px;color:var(--muted)}
+.recap .rrow{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 2px;font:inherit;color:var(--ink);cursor:pointer}
+.recap .rrow:last-of-type{border-bottom:0}
+.rk{display:block;font-size:12.5px;font-weight:600;color:var(--accent)}
+.rv{display:block;font-size:15px}
+.send{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.send .btn{width:100%}
+.start{align-self:flex-end}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){.new{animation:none}.typing i{animation:none;opacity:.6}.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="hrow">
+      <div class="avatar" aria-hidden="true">A</div>
+      <div class="who"><b>Alicia</b><span id="sub">Avant ta séance avec Christian</span></div>
+      <div id="count"></div>
+      <button id="restart" type="button" hidden aria-label="Recommencer (version de test)" title="Recommencer (version de test)">↺</button>
+    </div>
+    <div class="bar"><i id="bar"></i></div>
+  </header>
+  <main id="chat" aria-live="polite"></main>
+</div>
+<div class="toast" id="toast"></div>
+<noscript><p style="padding:20px">Cette page a besoin de JavaScript pour fonctionner.</p></noscript>
+<script>
+(function(){
+"use strict";
+
+/* ---------- Réglages ---------- */
+var PRAT = "Christian";
+var TEST = /[#&]test\b/.test(location.hash);
+function param(k){
+  var m = location.hash.match(new RegExp("[#&]" + k + "=([^&]*)"));
+  if (!m) return "";
+  try { return decodeURIComponent(m[1]).trim(); } catch(e) { return ""; }
+}
+var PRENOM = param("p");
+var TEL = param("t").replace(/[^\d+]/g, "");
+/* Chaque lien porte son identifiant : deux personnes sur le même appareil ne partagent jamais leurs réponses. */
+var PREFIX = "alicia-interro-precisions-", TTL = 48 * 3600 * 1000;
+var LID = param("id").replace(/[^\w-]/g, "");
+if (!LID) {
+  LID = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+  try { history.replaceState(null, "", location.pathname + location.search + (location.hash ? location.hash + "&" : "#") + "id=" + LID); } catch(e) {}
+}
+var STORE = PREFIX + "v2-" + LID;
+/* Ménage : anciennes versions, et toute réponse de plus de deux jours. */
+try {
+  Object.keys(localStorage).forEach(function(k){
+    if (k.indexOf(PREFIX) !== 0) return;
+    if (k.indexOf(PREFIX + "v2-") !== 0) { localStorage.removeItem(k); return; }
+    var o = null; try { o = JSON.parse(localStorage.getItem(k)); } catch(e) {}
+    if (!o || !o.t || Date.now() - o.t > TTL) localStorage.removeItem(k);
+  });
+} catch(e) {}
+var REDUCED = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+var DELAI = REDUCED ? 0 : 520;
+
+/* ---------- Questions ---------- */
+function X(t){ return {t:t, x:true}; }
+function dansListe(v, re){ return Array.isArray(v) && v.some(function(s){ return re.test(s); }); }
+var douleur = function(v){ return v + " / 10"; };
+
+var Q = [
+ {id:"decharges", short:"Décharges aujourd’hui", intro:"Commençons par les décharges électriques dont tu as parlé.",
+  text:"Aujourd’hui, as-tu encore des décharges électriques dans la tête ?",
+  parts:[{id:"v", type:"single", options:["Non, plus du tout","Rarement","Plusieurs fois par semaine","Tous les jours"]}]},
+
+ {id:"toux_ou", short:"Toux : où", intro:"Tu m’as dit que tousser, éternuer, rire ou pousser te fait mal. J’aimerais mieux comprendre.",
+  text:"Quand tu tousses, où as-tu mal ?",
+  parts:[{id:"v", type:"single", options:["Dans la tête, à l’arrière","Dans la nuque, là où j’ai déjà mal","Les deux","Ailleurs"]},
+         {id:"ou", type:"text", label:"Où ?", placeholder:"Facultatif", optional:true, s:"Où",
+          showIf:function(a){ return a.v === "Ailleurs"; }}]},
+
+ {id:"toux_comment", short:"Toux : comment",
+  text:"Et cette douleur quand tu tousses :",
+  parts:[{id:"arrivee", type:"single", label:"Elle arrive :", s:"Arrivée", options:["D’un coup, juste après la toux","Elle monte progressivement"]},
+         {id:"duree", type:"single", label:"Elle dure :", s:"Durée", options:["Quelques secondes","Une à quelques minutes","Plus longtemps, jusqu’à une heure ou deux"]},
+         {id:"freq", type:"single", label:"Ça te le fait :", s:"Fréquence", options:["À chaque fois que je tousse ou éternue","Souvent","Rarement"]},
+         {id:"aussi", type:"multi", label:"Elle vient aussi quand :", s:"Aussi", options:["J’éternue","Je ris","Je pousse aux toilettes","Je soulève quelque chose de lourd","Je me penche en avant",X("Rien de tout ça")]}]},
+
+ {id:"reveil", short:"Au réveil", intro:"Maintenant, la position. Tu m’as dit que ça va nettement mieux allongée.",
+  text:"Le matin, au réveil, avant de te lever, ta douleur est à combien ?",
+  parts:[{id:"v", type:"slider", label:"Au réveil", min:0, max:10, pain:true, s:"Au réveil", show:douleur, ends:["rien","la pire"]},
+         {id:"debout", type:"single", label:"Une fois levée, la douleur revient ou augmente :", s:"Une fois debout", options:["Dans les minutes qui suivent","Au bout d’une heure ou deux","Seulement en fin de journée","Ça ne dépend pas du fait d’être debout"]}]},
+
+ {id:"allongee", short:"Allongée",
+  text:"Quand tu t’allonges :",
+  parts:[{id:"delai", type:"single", label:"Ça va mieux au bout de :", s:"Mieux après", options:["Quelques minutes","Une demi-heure ou plus","Il faut une nuit"]},
+         {id:"effet", type:"single", label:"Allongée, la douleur :", s:"Allongée", options:["Disparaît complètement","Diminue mais reste un peu"]},
+         {id:"appui", type:"single", label:"Assise, la tête bien appuyée (dossier haut, coussin), ça soulage aussi ?", s:"Assise tête appuyée", options:["Oui, autant qu’allongée","Un peu","Non, il faut que je sois allongée"]}]},
+
+ {id:"debut", short:"Au tout début, fin août", intro:"Revenons au tout début, fin août.",
+  text:"À la fin du mois d’août, quand tout a commencé :",
+  parts:[{id:"allongee", type:"single", label:"Est-ce que ça allait déjà mieux allongée ?", s:"Mieux allongée au début", options:["Oui, déjà","Non, c’est venu après","Je ne sais plus"]},
+         {id:"avant", type:"multi", label:"Juste avant, tu te souviens de :", s:"Juste avant", options:["Une toux ou un éternuement très violent","Un gros effort de poussée","Avoir porté ou soulevé quelque chose de lourd","Une chute ou un choc",X("Rien de tout ça")]}]},
+
+ {id:"signes", short:"Autres signes",
+  text:"Depuis fin août, as-tu remarqué :",
+  parts:[{id:"v", type:"multi", hint:"Coche tout ce qui correspond.", options:["Des mains maladroites, des objets qui m’échappent","Je sens moins bien le chaud ou le froid sur les épaules ou les bras","Une douleur entre les omoplates","Une impression de tanguer, comme sur un bateau","Des sons étouffés ou des bruits dans les oreilles quand je suis debout","On m’a dit que je ronfle ou que je m’arrête de respirer la nuit",X("Rien de tout ça")]}]},
+
+ {id:"travail", short:"Installations de décors", intro:"Parlons de ton travail.",
+  text:"Pendant les installations de décors, tu travaillais :",
+  parts:[{id:"v", type:"multi", hint:"Coche tout ce qui correspond.", options:["Les bras levés au-dessus de la tête","La tête en arrière pour regarder en haut","Au sol ou à genoux","En portant des charges lourdes","Sur une échelle ou un échafaudage"]},
+         {id:"heures", type:"slider", label:"Combien d’heures par jour ?", min:0, max:12, s:"Heures par jour", show:function(v){ return v + " h"; }, ends:["0","12 h"]},
+         {id:"encore", type:"single", label:"Tu fais encore ce travail aujourd’hui ?", s:"Aujourd’hui", options:["Oui","De temps en temps","Non"]}]},
+
+ {id:"dessin", short:"Dessin et écran",
+  text:"Et pour le dessin et l’écran :",
+  parts:[{id:"support", type:"multi", label:"Tu dessines :", s:"Support", options:["Sur une table, à plat","Sur un plan incliné ou un chevalet","Sur une tablette ou un écran",X("Je ne dessine plus en ce moment")]},
+         {id:"heures", type:"slider", label:"Combien d’heures par jour, dessin et écran compris ?", min:0, max:14, s:"Heures par jour", show:function(v){ return v + " h"; }, ends:["0","14 h"]}]},
+
+ {id:"praticien", short:"L’autre praticien", intro:"Presque fini : deux questions sur ce qui a déjà été fait.",
+  text:"Le praticien que tu as vu depuis les urgences :",
+  parts:[{id:"qui", type:"multi", label:"C’était :", s:"Praticien", options:["Un ostéopathe","Un kiné","Un chiropracteur"]},
+         {id:"seances", type:"single", label:"Combien de séances ?", s:"Séances", options:["Une","Deux ou trois","Plus"]},
+         {id:"craque", type:"single", label:"Il t’a fait craquer le cou ?", s:"Cou craqué", options:["Oui","Non","Je ne sais pas"]},
+         {id:"apres", type:"single", label:"Après les séances, c’était :", s:"Après", options:["Mieux","Pareil","Pire","Mieux, puis c’est revenu"]}]},
+
+ {id:"medecin", short:"Ton médecin traitant",
+  text:"Quand tu as revu ton médecin traitant, il t’a :",
+  parts:[{id:"v", type:"multi", options:["Prescrit un traitement","Fait faire une prise de sang","Prescrit une radio","Prescrit une IRM","Envoyée vers un spécialiste",X("Rien de tout ça")]},
+         {id:"quoi", type:"text", label:"Tu te souviens de ce qu’il t’a dit ou prescrit ?", placeholder:"Facultatif", optional:true, s:"Précision"}]},
+
+ {id:"mot", short:"Autre chose",
+  text:"Y a-t-il autre chose que tu voudrais ajouter pour " + PRAT + " ?",
+  parts:[{id:"v", type:"text", placeholder:"Écris ce que tu veux, ou laisse vide.", optional:true}]}
+];
+var N = Q.length;
+
+/* ---------- Carte de la tête ---------- */
+var ZONES = [
+ {id:"sommet",   v:"dos",  l:"Sommet du crâne",            cx:100, cy:40,  rx:30, ry:13},
+ {id:"crane_g",  v:"dos",  l:"Arrière du crâne à gauche",  cx:74,  cy:92,  rx:23, ry:27},
+ {id:"crane_d",  v:"dos",  l:"Arrière du crâne à droite",  cx:126, cy:92,  rx:23, ry:27},
+ {id:"oreille_g",v:"dos",  l:"Derrière l’oreille gauche",  cx:47,  cy:138, rx:10, ry:17},
+ {id:"oreille_d",v:"dos",  l:"Derrière l’oreille droite",  cx:153, cy:138, rx:10, ry:17},
+ {id:"base_g",   v:"dos",  l:"Base du crâne à gauche",     cx:82,  cy:174, rx:16, ry:10},
+ {id:"base_d",   v:"dos",  l:"Base du crâne à droite",     cx:118, cy:174, rx:16, ry:10},
+ {id:"nuque_g",  v:"dos",  l:"Nuque à gauche",             cx:90,  cy:210, rx:10, ry:15},
+ {id:"nuque_d",  v:"dos",  l:"Nuque à droite",             cx:110, cy:210, rx:10, ry:15},
+ {id:"epaule_g", v:"dos",  l:"Haut de l’épaule gauche",    cx:46,  cy:248, rx:22, ry:9},
+ {id:"epaule_d", v:"dos",  l:"Haut de l’épaule droite",    cx:154, cy:248, rx:22, ry:9},
+ {id:"front_d",  v:"face", l:"Front à droite",             cx:76,  cy:58,  rx:22, ry:15},
+ {id:"front_g",  v:"face", l:"Front à gauche",             cx:124, cy:58,  rx:22, ry:15},
+ {id:"tempe_d",  v:"face", l:"Tempe droite",               cx:40,  cy:92,  rx:11, ry:18},
+ {id:"tempe_g",  v:"face", l:"Tempe gauche",               cx:160, cy:92,  rx:11, ry:18},
+ {id:"oeil_d",   v:"face", l:"Autour de l’œil droit",      cx:75,  cy:102, rx:16, ry:11},
+ {id:"oeil_g",   v:"face", l:"Autour de l’œil gauche",     cx:125, cy:102, rx:16, ry:11},
+ {id:"joue_d",   v:"face", l:"Joue ou mâchoire à droite",  cx:60,  cy:158, rx:14, ry:20},
+ {id:"joue_g",   v:"face", l:"Joue ou mâchoire à gauche",  cx:140, cy:158, rx:14, ry:20}
+];
+var ZL = {}; ZONES.forEach(function(z){ ZL[z.id] = z.l; });
+
+function headSVG(view, sel){
+  var s = '<svg class="head" viewBox="0 0 200 270" role="group" aria-label="Tête vue ' + (view === "dos" ? "de dos" : "de face") + '">';
+  s += '<path class="body" d="M12 270 C20 240 52 229 80 226 L80 186 L120 186 L120 226 C148 229 180 240 188 270 Z"/>';
+  s += '<ellipse class="body" cx="33" cy="112" rx="9" ry="17"/><ellipse class="body" cx="167" cy="112" rx="9" ry="17"/>';
+  s += '<ellipse class="body" cx="100" cy="108" rx="66" ry="86"/>';
+  if (view === "face") {
+    s += '<path class="hair" d="M35 104 C33 50 68 22 100 22 C132 22 167 50 165 104 C158 74 140 50 100 47 C60 50 42 74 35 104 Z"/>';
+    s += '<path class="line" d="M60 88 Q75 82 90 87"/><path class="line" d="M110 87 Q125 82 140 88"/>';
+    s += '<ellipse class="line" cx="75" cy="101" rx="9" ry="4.5"/><ellipse class="line" cx="125" cy="101" rx="9" ry="4.5"/>';
+    s += '<path class="line" d="M100 106 L95 132 Q100 136 105 132"/><path class="line" d="M86 156 Q100 163 114 156"/>';
+  } else {
+    s += '<path class="hair" d="M34 112 C32 50 68 22 100 22 C132 22 168 50 166 112 C164 140 154 160 140 170 C128 176 114 179 100 184 C86 179 72 176 60 170 C46 160 36 140 34 112 Z"/>';
+    s += '<path class="line" d="M100 30 L100 60" style="opacity:.5"/>';
+  }
+  ZONES.forEach(function(z){
+    if (z.v !== view) return;
+    s += '<ellipse class="z' + (sel.indexOf(z.id) >= 0 ? " on" : "") + '" data-z="' + z.id + '" cx="' + z.cx + '" cy="' + z.cy + '" rx="' + z.rx + '" ry="' + z.ry + '"><title>' + z.l + '</title></ellipse>';
+  });
+  return s + "</svg>";
+}
+
+/* ---------- État ---------- */
+function neuf(){ return {started:false, cur:0, ans:{}, jump:null}; }
+var S;
+try { S = JSON.parse(localStorage.getItem(STORE)) || neuf(); } catch(e) { S = neuf(); }
+if (/[#&]reset\b/.test(location.hash)) { S = neuf(); }
+function save(){ S.t = Date.now(); try { localStorage.setItem(STORE, JSON.stringify(S)); } catch(e) {} }
+
+/* ---------- Outils ---------- */
+var chat = document.getElementById("chat");
+function el(tag, cls, txt){ var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+function btn(cls, txt, fn){ var b = el("button", "btn " + cls, txt); b.type = "button"; b.addEventListener("click", fn); return b; }
+function opt(o){ return typeof o === "string" ? {t:o} : o; }
+function visibles(q, a){ return q.parts.filter(function(p){ return !p.showIf || p.showIf(a); }); }
+function rempli(p, v){
+  if (p.type === "single") return !!v;
+  if (p.type === "multi" || p.type === "map") return Array.isArray(v) && v.length > 0;
+  if (p.type === "slider") return typeof v === "number";
+  return true;
+}
+function valide(q, a){ return visibles(q, a).every(function(p){ return p.optional || rempli(p, a[p.id]); }); }
+function fmt(p, v){
+  if (v == null || v === "" || (Array.isArray(v) && !v.length)) return "";
+  if (p.type === "multi") return v.join(", ");
+  if (p.type === "map") return v.map(function(z){ return ZL[z] || z; }).join(", ");
+  if (p.type === "slider") return p.show(v);
+  if (p.type === "text") { var t = String(v).trim(); return t ? "« " + t + " »" : ""; }
+  return v;
+}
+function resume(q, a, etiquettes){
+  return visibles(q, a).map(function(p){
+    var s = fmt(p, a[p.id]); if (!s) return "";
+    return (etiquettes && p.s) ? p.s + " : " + s : s;
+  }).filter(Boolean);
+}
+function ans(q){ return S.ans[q.id] || (S.ans[q.id] = {}); }
+function bulle(cls, txt){ var b = el("div", "msg " + cls + " new"); b.textContent = txt; return b; }
+function typing(){ var t = el("div", "msg alicia typing"); t.append(el("i"), el("i"), el("i")); return t; }
+function apresFrappe(fn){
+  if (!DELAI) { fn(); return; }
+  var t = typing(); chat.append(t); defile(t, true);
+  setTimeout(function(){ t.remove(); fn(); }, DELAI);
+}
+function defile(node, doux){
+  var h = document.querySelector("header").offsetHeight;
+  var y = node.getBoundingClientRect().top + window.scrollY - h - 12;
+  window.scrollTo({top: Math.max(0, y), behavior: (doux && !REDUCED) ? "smooth" : "auto"});
+}
+var toastT;
+function toast(m){ var t = document.getElementById("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove("show"); }, 2200); }
+
+/* ---------- En-tête ---------- */
+function entete(){
+  var c = document.getElementById("count"), bar = document.getElementById("bar");
+  if (!S.started) { c.textContent = N + " questions · 3 min"; bar.style.width = "0"; }
+  else if (S.cur < N) { c.textContent = (S.cur + 1) + " / " + N; bar.style.width = (S.cur / N * 100) + "%"; }
+  else { c.textContent = "Terminé"; bar.style.width = "100%"; }
+  var r = document.getElementById("restart"); r.hidden = !TEST;
+}
+
+/* ---------- Introduction ---------- */
+function introTextes(){
+  return [
+    "Bonjour" + (PRENOM ? " " + PRENOM : "") + ", c’est encore Alicia.",
+    "Merci pour tes réponses de tout à l’heure. " + PRAT + " les a lues et m’a demandé de te poser quelques questions de plus, pour préciser certains points avant de te voir.",
+    "Comme la première fois, je ne te dis pas ce que tu as : c’est " + PRAT + " qui en parlera avec toi.",
+    "Il y a " + N + " questions, presque toutes à toucher ou à faire glisser. Compte trois minutes. Tu peux revenir en arrière, et toucher une de tes réponses pour la modifier.",
+    "À la fin, tu relis et tu envoies tes réponses à " + PRAT + ". Elles restent seulement sur ton téléphone, et s’en effacent une fois envoyées, ou toutes seules au bout de deux jours.",
+    "Et comme tout à l’heure : si une douleur brutale et inhabituelle apparaît, ou une faiblesse, un trouble de la parole ou de la vue, appelle le 15 sans attendre."
+  ];
+}
+function lancerIntro(){
+  var textes = introTextes(), k = 0;
+  function suite(){
+    if (k < textes.length) {
+      apresFrappe(function(){ var b = bulle("alicia", textes[k++]); chat.append(b); defile(b, true); setTimeout(suite, REDUCED ? 0 : 260); });
+    } else {
+      var c = el("div", "card new");
+      c.append(el("p", "part-label", "Prête ?"));
+      var go = btn("primary", "C’est parti", function(){ S.started = true; S.cur = 0; save(); rendre({frappe:true}); });
+      go.style.width = "100%"; c.append(go); chat.append(c); defile(c, true);
+    }
+  }
+  suite();
+}
+
+/* ---------- Rendu ---------- */
+function rendre(o){
+  o = o || {};
+  chat.innerHTML = "";
+  entete();
+  if (!S.started) { lancerIntro(); return; }
+  introTextes().forEach(function(t){ var b = bulle("alicia", t); b.classList.remove("new"); chat.append(b); });
+  var d = bulle("me", "C’est parti"); d.classList.remove("new"); d.style.cursor = "default"; chat.append(d);
+  for (var i = 0; i < Math.min(S.cur, N); i++) historique(i);
+  if (S.cur < N) question(S.cur, o.frappe); else recap(o.frappe);
+}
+function bulleQuestion(i){
+  var q = Q[i], b = el("div", "msg alicia q new");
+  b.append(el("span", "qnum", "Question " + (i + 1) + " sur " + N), document.createTextNode(q.text));
+  return b;
+}
+function historique(i){
+  var q = Q[i];
+  if (q.intro) { var t = bulle("alicia", q.intro); t.classList.remove("new"); chat.append(t); }
+  var b = bulleQuestion(i); b.classList.remove("new"); chat.append(b);
+  var r = resume(q, ans(q), false);
+  var m = el("button", "msg me"); m.type = "button";
+  m.textContent = r.length ? r.join(" · ") : "Rien à ajouter";
+  m.append(el("small", null, "toucher pour modifier"));
+  m.addEventListener("click", function(){ allerA(i); });
+  chat.append(m);
+}
+function question(i, frappe){
+  var q = Q[i];
+  function montrer(){
+    var premier;
+    if (q.intro) { premier = bulle("alicia", q.intro); chat.append(premier); }
+    var b = bulleQuestion(i); chat.append(b);
+    chat.append(carte(i));
+    defile(premier || b, frappe);
+  }
+  if (frappe) apresFrappe(montrer); else montrer();
+}
+
+/* ---------- Carte de réponse ---------- */
+function carte(i){
+  var q = Q[i], a = ans(q);
+  var auto = q.parts.length === 1 && q.parts[0].type === "single";
+  var c = el("div", "card new");
+  var vueCarte = "dos";
+  function majSuivant(){ var n = c.querySelector("[data-next]"); if (n) n.disabled = !valide(q, a); }
+  function dessiner(){
+    c.innerHTML = "";
+    visibles(q, a).forEach(function(p){
+      var box = el("div", "part");
+      if (p.label && p.type !== "slider") box.append(el("p", "part-label", p.label));
+      if (p.hint) box.append(el("p", "hint", p.hint));
+      box.append(widget(p));
+      c.append(box);
+    });
+    var act = el("div", "actions");
+    var ret = btn("ghost", "← Revenir", function(){ if (S.cur > 0) { S.cur--; save(); rendre({}); } });
+    if (i === 0) ret.disabled = true;
+    act.append(ret);
+    if (auto) act.append(el("span", "auto-hint", "Touche ta réponse"));
+    else { var nx = btn("primary", i === N - 1 ? "Terminer" : "Suivant", suivant); nx.setAttribute("data-next", ""); nx.disabled = !valide(q, a); act.append(nx); }
+    c.append(act);
+  }
+  function widget(p){
+    if (p.type === "single" || p.type === "multi") return puces(p);
+    if (p.type === "slider") return curseur(p);
+    if (p.type === "text") return texte(p);
+    if (p.type === "map") return plan(p);
+  }
+  function puces(p){
+    var opts = p.options.map(opt);
+    var long = opts.some(function(o){ return o.t.length > 30; });
+    var w = el("div", "chips" + (long ? " col" : ""));
+    opts.forEach(function(o){
+      var on = p.type === "single" ? a[p.id] === o.t : (Array.isArray(a[p.id]) && a[p.id].indexOf(o.t) >= 0);
+      var b = el("button", "chip" + (p.type === "multi" ? " multi" : "") + (o.x ? " excl" : ""));
+      b.type = "button"; b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.append(el("span", "mk"), el("span", null, o.t));
+      b.addEventListener("click", function(){
+        if (p.type === "single") {
+          a[p.id] = o.t; save(); dessiner();
+          if (auto) setTimeout(suivant, REDUCED ? 0 : 230);
+        } else {
+          var v = Array.isArray(a[p.id]) ? a[p.id].slice() : [];
+          var k = v.indexOf(o.t);
+          if (k >= 0) v.splice(k, 1);
+          else if (o.x) v = [o.t];
+          else { v = v.filter(function(t){ return !opts.some(function(z){ return z.x && z.t === t; }); }); v.push(o.t); }
+          a[p.id] = v; save(); dessiner();
+        }
+      });
+      w.append(b);
+    });
+    return w;
+  }
+  function curseur(p){
+    var v = a[p.id];
+    var w = el("div", "slider" + (p.pain ? " pain" : "") + (v == null ? " untouched" : ""));
+    var top = el("div", "sl-top"), val = el("span", "sl-val", v == null ? "fais glisser" : p.show(v));
+    top.append(el("span", "sl-label", p.label), val);
+    var r = document.createElement("input");
+    r.type = "range"; r.min = p.min; r.max = p.max; r.step = 1;
+    r.value = v == null ? Math.round((p.min + p.max) / 2) : v;
+    r.setAttribute("aria-label", p.label);
+    function poser(){
+      var n = +r.value; a[p.id] = n; w.classList.remove("untouched");
+      val.textContent = p.show(n);
+      if (p.pain) val.style.color = n >= 7 ? "#b23a31" : n >= 4 ? "#a77b12" : "#3f8352";
+      save(); majSuivant();
+    }
+    if (v != null && p.pain) val.style.color = v >= 7 ? "#b23a31" : v >= 4 ? "#a77b12" : "#3f8352";
+    r.addEventListener("input", poser);
+    r.addEventListener("change", poser);
+    r.addEventListener("pointerup", poser);
+    w.append(top, r);
+    if (p.pain || p.ticks) {
+      var t = el("div", "ticks");
+      for (var k = p.min; k <= p.max; k++) t.append(el("span", null, String(k)));
+      w.append(t);
+    }
+    if (p.ends) { var e = el("div", "ends"); e.append(el("span", null, p.ends[0]), el("span", null, p.ends[1])); w.append(e); }
+    return w;
+  }
+  function texte(p){
+    var t = document.createElement("textarea");
+    t.rows = 2; t.placeholder = p.placeholder || ""; t.value = a[p.id] || "";
+    t.addEventListener("input", function(){ a[p.id] = t.value; save(); majSuivant(); });
+    return t;
+  }
+  function plan(p){
+    var sel = Array.isArray(a[p.id]) ? a[p.id] : [];
+    var w = el("div", "mapbox");
+    var seg = el("div", "seg");
+    ["dos", "face"].forEach(function(v){
+      var n = sel.filter(function(z){ return ZONES.some(function(Z){ return Z.id === z && Z.v === v; }); }).length;
+      var b = el("button", null, (v === "dos" ? "De dos" : "De face") + (n ? " (" + n + ")" : ""));
+      b.type = "button"; b.setAttribute("aria-pressed", vueCarte === v ? "true" : "false");
+      b.addEventListener("click", function(){ vueCarte = v; dessiner(); });
+      seg.append(b);
+    });
+    seg.style.width = "100%"; w.append(seg);
+    var holder = el("div"); holder.style.width = "100%"; holder.style.display = "flex"; holder.style.justifyContent = "center";
+    holder.innerHTML = headSVG(vueCarte, sel);
+    holder.addEventListener("click", function(e){
+      var z = e.target.closest && e.target.closest("[data-z]"); if (!z) return;
+      var id = z.getAttribute("data-z"), v = sel.slice(), k = v.indexOf(id);
+      if (k >= 0) v.splice(k, 1); else v.push(id);
+      a[p.id] = v; save(); dessiner();
+    });
+    w.append(holder);
+    var sides = el("div", "sides");
+    if (vueCarte === "dos") sides.append(el("span", null, "← ta gauche"), el("span", null, "ta droite →"));
+    else sides.append(el("span", null, "← ta droite"), el("span", null, "ta gauche →"));
+    w.append(sides);
+    var pk = el("div", "picked");
+    if (!sel.length) pk.append(el("span", "hint", "Rien de touché pour l’instant. Pense à regarder aussi l’autre vue."));
+    sel.forEach(function(id){
+      var tg = el("button", "tag", "× " + ZL[id]); tg.type = "button";
+      tg.addEventListener("click", function(){ a[p.id] = sel.filter(function(z){ return z !== id; }); save(); dessiner(); });
+      pk.append(tg);
+    });
+    w.append(pk);
+    return w;
+  }
+  dessiner();
+  return c;
+}
+
+/* ---------- Navigation ---------- */
+function suivant(){
+  var q = Q[S.cur]; if (!q || !valide(q, ans(q))) return;
+  if (S.jump != null && S.jump > S.cur) { S.cur = S.jump; S.jump = null; }
+  else S.cur++;
+  save(); rendre({frappe:true});
+}
+function allerA(i){
+  S.jump = Math.max(S.jump == null ? -1 : S.jump, S.cur);
+  S.cur = i; save(); rendre({});
+}
+
+/* ---------- Récapitulatif et envoi ---------- */
+function texteEnvoi(){
+  var d = new Date();
+  var ds = d.toLocaleDateString("fr-FR") + " à " + d.toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit"});
+  var t = "Précisions avant la séance" + (PRENOM ? " — " + PRENOM : "") + "\nRépondu le " + ds + ", avec Alicia\n\n";
+  Q.forEach(function(q, i){
+    var r = resume(q, ans(q), true);
+    t += (i + 1) + ". " + q.short + " : " + (r.length ? r.join(" ; ") : "—") + "\n";
+  });
+  return t;
+}
+function copier(t){
+  function secours(){
+    var ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.append(ta); ta.select();
+    try { document.execCommand("copy"); toast("Texte copié"); } catch(e) { toast("Copie impossible"); }
+    ta.remove();
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function(){ toast("Texte copié"); }, secours);
+  else secours();
+  setTimeout(apresEnvoi, 600);
+}
+function envoyer(){
+  var t = texteEnvoi();
+  if (navigator.share) {
+    navigator.share({title:"Mes réponses pour " + PRAT, text:t})
+      .then(function(){ effacer(true, "C’est envoyé, et j’ai effacé tes réponses de ce téléphone. Merci !"); })
+      .catch(function(e){ if (!e || e.name !== "AbortError") copier(t); });
+  } else copier(t);
+}
+function smsHref(){
+  var sep = /iP(hone|ad|od)/.test(navigator.userAgent) ? "&" : "?";
+  return "sms:" + TEL + sep + "body=" + encodeURIComponent(texteEnvoi());
+}
+function lienSMS(cls, label){
+  var a = el("a", "btn " + cls, label);
+  a.href = smsHref();
+  a.addEventListener("click", function(){ a.href = smsHref(); setTimeout(apresEnvoi, 900); });
+  return a;
+}
+function effacer(sansConfirmer, message){
+  if (sansConfirmer !== true && !confirm("Effacer toutes tes réponses de cet appareil ?")) return;
+  try { localStorage.removeItem(STORE); } catch(e) {}
+  S = neuf(); chat.innerHTML = ""; entete();
+  document.getElementById("count").textContent = "";
+  document.getElementById("bar").style.width = "0";
+  chat.append(bulle("alicia", message || "C’est effacé. Tu peux fermer cette page."));
+}
+function apresEnvoi(){
+  if (!S.started || chat.querySelector(".after")) return;
+  var c = el("div", "card after new");
+  c.append(el("p", "part-label", "Ton message est parti ?"),
+           el("p", "hint", "Une fois qu’il est envoyé, efface tes réponses de ce téléphone. Sinon, elles s’effaceront toutes seules dans deux jours."));
+  var b = btn("primary", "Oui, effacer mes réponses", function(){ effacer(true, "C’est effacé de ce téléphone. Merci !"); });
+  b.style.width = "100%"; c.append(b); chat.append(c);
+  setTimeout(function(){ defile(c, true); }, 200);
+}
+function recap(frappe){
+  function montrer(){
+    var b = bulle("alicia", "Merci" + (PRENOM ? " " + PRENOM : "") + ", c’est terminé. Voici tes réponses : relis-les, touche une ligne si tu veux la modifier, puis envoie-les à " + PRAT + ".");
+    chat.append(b);
+    var c = el("div", "card recap new");
+    Q.forEach(function(q, i){
+      var row = el("button", "rrow"); row.type = "button";
+      var r = resume(q, ans(q), true);
+      row.append(el("span", "rk", (i + 1) + ". " + q.short), el("span", "rv", r.length ? r.join(" ; ") : "—"));
+      row.addEventListener("click", function(){ allerA(i); });
+      c.append(row);
+    });
+    var s = el("div", "send");
+    if (TEL) s.append(lienSMS("primary", "Envoyer par SMS à " + PRAT), btn("ghost", "WhatsApp, mail ou autre", envoyer));
+    else s.append(btn("primary", "Envoyer à " + PRAT, envoyer), lienSMS("ghost", "Envoyer par SMS"));
+    s.append(btn("ghost", "Copier le texte", function(){ copier(texteEnvoi()); }));
+    var e = el("button", "linkbtn", "Effacer mes réponses de cet appareil"); e.type = "button"; e.addEventListener("click", function(){ effacer(false); });
+    s.append(e);
+    c.append(s); chat.append(c);
+    defile(b, frappe);
+  }
+  if (frappe) apresFrappe(montrer); else montrer();
+}
+
+document.getElementById("restart").addEventListener("click", function(){
+  try { localStorage.removeItem(STORE); } catch(e) {}
+  S = neuf(); rendre({});
+});
+
+rendre({});
+})();
+</script>
+</body>
+</html>
