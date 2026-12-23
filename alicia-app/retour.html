@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<title>Alicia App</title>
+<style>body{font-family:system-ui,sans-serif;max-width:32rem;margin:5rem auto;padding:0 1rem;line-height:1.6;color:#222;text-align:center}</style></head>
+<body>
+<p id="m">Retour vers Alicia App…</p>
+<script>
+// Retour de Google pour les connecteurs d'Alicia App. Rien n'est gardé ici : la page renvoie aussitôt le
+// navigateur vers la chambre inscrite dans state (réseau privé de la maison), en fragment. Le code seul ne sert
+// à rien sans le secret du client et le vérificateur, qui restent sur le Mac de la maison.
+(function(){
+  var p=new URLSearchParams(location.search),etat=p.get('state')||'';
+  var m=/^([a-z0-9-]+\.tailf97776\.ts\.net:85[0-9]{2})\.[A-Za-z0-9_-]{40,}$/.exec(etat);
+  history.replaceState(null,'',location.pathname);
+  if(!m){document.getElementById('m').textContent='Lien de retour invalide. Recommence depuis Alicia App, Réglages, Connecteurs.';return}
+  var h=new URLSearchParams({etat:etat});
+  if(p.get('code'))h.set('code',p.get('code'));
+  if(p.get('error'))h.set('erreur',p.get('error'));
+  location.replace('https://'+m[1]+'/#connecteur?'+h.toString());
+})();
+</script>
+</body></html>
