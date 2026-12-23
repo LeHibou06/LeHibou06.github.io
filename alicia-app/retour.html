@@ -11,7 +11,7 @@
 // à rien sans le secret du client et le vérificateur, qui restent sur le Mac de la maison.
 (function(){
   var p=new URLSearchParams(location.search),etat=p.get('state')||'';
-  var m=/^([a-z0-9-]+\.tailf97776\.ts\.net:85[0-9]{2})\.[A-Za-z0-9_-]{40,}$/.exec(etat);
+  var m=/^([a-z0-9-]+\.tailf97776\.ts\.net:8[45][0-9]{2})\.[A-Za-z0-9_-]{40,}$/.exec(etat);
   history.replaceState(null,'',location.pathname);
   if(!m){document.getElementById('m').textContent='Lien de retour invalide. Recommence depuis Alicia App, Réglages, Connecteurs.';return}
   var h=new URLSearchParams({etat:etat});
